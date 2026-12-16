@@ -466,3 +466,29 @@ article .mini-map a:hover{outline:1px solid}
  .lab .dials>div{flex-basis:95px}
  .lab .routes{font-size:10pt}
 }
+/* 顶部 banner 随滚动方向隐藏 / 显示 */
+header.mast{transition:transform .28s ease}
+header.mast.mast-hidden{transform:translateY(-100%)}
+.sideToggle{position:fixed;left:0;top:calc(var(--bar) + 28px);z-index:14;width:28px;height:54px;display:none;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--rule);border-left:0;border-radius:0 9px 9px 0;color:var(--teal);box-shadow:0 8px 24px #0002;transition:top .28s ease}
+.sideToggle .icon{width:16px;height:16px;transition:transform .25s ease}
+body.reading .sideToggle{display:flex}
+html.mast-hidden .sideToggle{top:12px}
+body.side-folded .sideToggle .icon{transform:rotate(180deg)}
+@media(min-width:871px){
+ body.side-folded .reader{grid-template-columns:0 minmax(0,754px);gap:0;justify-content:center}
+ body.side-folded aside{visibility:hidden;pointer-events:none}
+ html.mast-hidden .sidenav{top:18px;max-height:calc(100vh - 36px)}
+}
+@media(max-width:1050px){body.side-folded .reader{grid-template-columns:0 minmax(0,1fr)}}
+@media(max-width:870px){
+ aside{position:static}
+ .tocbtn{display:none!important}
+ .sidenav{position:fixed;left:0;top:calc(var(--bar) + 8px);z-index:13;width:min(300px,82vw);max-height:calc(100vh - var(--bar) - 16px);padding:18px;background:var(--surface);border:1px solid var(--rule);border-left:0;border-radius:0 12px 12px 0;box-shadow:0 12px 28px #0002;overflow:auto;transform:translateX(-110%);transition:transform .25s ease,top .28s ease}
+ .sidenav.visible{transform:none}
+ .sidenav nav{position:static;display:block;width:auto;max-height:none;padding:0;background:none;border:0;box-shadow:none}
+ .sidenav nav a:first-child{display:none}
+ html.mast-hidden .sidenav{top:8px;max-height:calc(100vh - 16px)}
+ .sideToggle{top:calc(var(--bar) + 6px);height:46px}
+ html.mast-hidden .sideToggle{top:8px}
+}
+@media print{.sideToggle{display:none!important}body.side-folded .reader{grid-template-columns:242px minmax(0,754px);gap:clamp(46px,6vw,94px)}}

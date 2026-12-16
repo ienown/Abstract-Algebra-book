@@ -1,6 +1,6 @@
 (()=>{
 'use strict'
-const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s)), root=document.documentElement
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s)), root=document.documentElement, header=$('.mast')
 const get=k=>{try{return localStorage.getItem('algebra.v2.'+k)}catch{return ''}}
 const set=(k,v)=>{try{localStorage.setItem('algebra.v2.'+k,v)}catch{}}
 function theme(dark){
@@ -22,10 +22,25 @@ if(home){
  find()
 } else {
  const side=$('.sidenav'),btn=$('.tocbtn')
- function show(open){side.classList.toggle('visible',open);btn.setAttribute('aria-expanded',String(open))}
- btn.onclick=()=>show(!side.classList.contains('visible'))
- document.addEventListener('click',e=>{if(!btn.contains(e.target))show(false)})
- document.addEventListener('keydown',e=>{if(e.key==='Escape')show(false)})
+ const sideButton=document.createElement('button')
+ sideButton.id='sideToggle';sideButton.className='sideToggle'
+ sideButton.setAttribute('aria-label','展开目录');sideButton.setAttribute('aria-expanded','false')
+ sideButton.innerHTML='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'
+ document.body.append(sideButton)
+ function sideOpen(){return innerWidth<=870?side.classList.contains('visible'):!document.body.classList.contains('side-folded')}
+ function show(open){
+  if(innerWidth<=870)side.classList.toggle('visible',open)
+  else document.body.classList.toggle('side-folded',!open)
+  btn.setAttribute('aria-expanded',String(open))
+  sideButton.setAttribute('aria-expanded',String(open))
+  sideButton.setAttribute('aria-label',open?'收起目录':'展开目录')
+ }
+ sideButton.onclick=e=>{e.stopPropagation();show(!sideOpen())}
+ show(sideOpen())
+ btn.onclick=()=>show(!sideOpen())
+ document.addEventListener('click',e=>{if(innerWidth<=870&&!btn.contains(e.target)&&!sideButton.contains(e.target))show(false)})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&innerWidth<=870)show(false)})
+ addEventListener('resize',()=>show(sideOpen()),{passive:true})
  $('.print').onclick=()=>window.print()
  let closed=[]
  window.addEventListener('beforeprint',()=>{closed=all('details:not([open])');closed.forEach(x=>x.open=true)})
@@ -55,7 +70,12 @@ if(home){
  $('article').addEventListener('toggle',e=>{if(e.target.open)resize()},true)
 }
 const points=all(home?'.block':'article section'),links=all(home?'.mast nav a':'.sidenav nav a:not(:first-child)')
+let lastY=scrollY
 function locationChange(){
+ const y=scrollY,down=y>lastY+2,up=y<lastY-2
+ if(down&&y>110){header.classList.add('mast-hidden');root.classList.add('mast-hidden')}
+ else if(up||y<60){header.classList.remove('mast-hidden');root.classList.remove('mast-hidden')}
+ lastY=y
  const current=points.filter(s=>s.getBoundingClientRect().top<Math.min(innerHeight*.34,235)).length-1
  const atBottom=innerHeight+scrollY>=root.scrollHeight-3
  const actual=atBottom?links.length-1:Math.max(0,current)
